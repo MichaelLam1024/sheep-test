@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>清晰度测试</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd36a; font-family: system-ui, -apple-system, "PingFang SC", sans-serif; }
+  #html { position: fixed; left: 16px; top: 70px; z-index: 3; color: #222; }
+  #html b { font-size: 24px; }
+  #nav { position: fixed; left: 16px; top: 20px; z-index: 3; font-size: 15px; }
+  #nav a { margin-right: 14px; color: #0645ad; }
+  canvas { position: fixed; left: 0; top: 0; display: block; }
+  #small { left: 16px; top: 150px; z-index: 2; }
+</style>
+</head>
+<body>
+<div id="nav"><a href="?mode=full">大画布（铺满全屏）</a><a href="?mode=small">小画布</a></div>
+<div id="html"><b>网页文字 清晰度 咩123</b><br>这一行是普通网页文字，用来对照</div>
+<canvas id="c"></canvas>
+<script>
+  // 同样的内容：一份画在铺满全屏的大画布上，一份画在小画布上。手机上截图对比，看是不是大画布才糊。
+  const mode = new URLSearchParams(location.search).get('mode') || 'full';
+  const c = document.getElementById('c');
+  const dpr = window.devicePixelRatio || 1;
+  let W, H, ox, oy;
+  if (mode === 'small') {
+    c.id = 'small';
+    W = 340; H = 230; ox = 0; oy = 0;
+  } else {
+    W = innerWidth; H = innerHeight; ox = 16; oy = 150;
+  }
+  c.style.width = W + 'px';
+  c.style.height = H + 'px';
+  c.width = Math.round(W * dpr);
+  c.height = Math.round(H * dpr);
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (mode !== 'small') { g.fillStyle = '#9fd36a'; g.fillRect(0, 0, W, H); }
+  g.fillStyle = '#fff';
+  g.fillRect(ox, oy, 340, 230);
+  g.fillStyle = '#222';
+  g.font = 'bold 24px system-ui, -apple-system, "PingFang SC", sans-serif';
+  g.textBaseline = 'top';
+  g.fillText('画布文字 清晰度 咩123', ox + 8, oy + 8);
+  g.font = '14px system-ui, -apple-system, "PingFang SC", sans-serif';
+  g.fillText('这一行画在' + (mode === 'small' ? '小画布' : '大画布') + '上，和上面的网页文字比', ox + 8, oy + 42);
+  // 一个物理像素宽的黑白竖条：清楚时是细密条纹，糊了就变成一片灰
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const sx = Math.round((ox + 8) * dpr), sy = Math.round((oy + 70) * dpr);
+  for (let x = 0; x < 150 * dpr; x++) { g.fillStyle = x % 2 ? '#fff' : '#000'; g.fillRect(sx + x, sy, 1, 40 * dpr); }
+  for (let y = 0; y < 40 * dpr; y++) { g.fillStyle = y % 2 ? '#fff' : '#000'; g.fillRect(sx + 170 * dpr, sy + y, 150 * dpr, 1); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.font = '12px system-ui, -apple-system, sans-serif';
+  g.fillStyle = '#444';
+  g.fillText(`dpr ${dpr}｜窗口 ${innerWidth}×${innerHeight}｜画布 ${c.width}×${c.height}｜缩放 ${window.visualViewport ? visualViewport.scale.toFixed(2) : '-'}`, ox + 8, oy + 125);
+  g.fillText('条纹清楚 = 这块画布是满清晰度；条纹变成一片灰 = 被缩放过', ox + 8, oy + 145);
+</script>
+</body>
+</html>
